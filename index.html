@@ -662,31 +662,6 @@ html.dark .service-top{
     margin-bottom:5px;
 }
 
-.ceo-badge{
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    margin-left:10px;
-    padding:5px 10px;
-    border-radius:999px;
-    background:linear-gradient(135deg,#f59e0b,#facc15);
-    color:#422006;
-    font-size:12px;
-    font-weight:950;
-    letter-spacing:.5px;
-    vertical-align:middle;
-    box-shadow:0 3px 10px rgba(245,158,11,.35);
-}
-
-.profile-header h1.ceo-name{
-    color:#d4a017;
-    text-shadow:0 1px 8px rgba(212,160,23,.18);
-}
-
-html.dark .profile-header h1.ceo-name{
-    color:#f5c542;
-}    
-
 .profile-header p{
     color:var(--text-secondary);
 }
@@ -1542,8 +1517,6 @@ footer{
             <h1 id="profileName">
                 Usuario
             </h1>
-
-            <span id="profileCeoBadge" class="ceo-badge hidden">👑 CEO</span>
 
             <p id="profileEmail">
                 email@email.com
@@ -3592,20 +3565,8 @@ function showProfileForUser(user,userServices,userReviews){
     const page = document.getElementById("profilePage");
     page.classList.remove("hidden");
 
-    const profileNameEl = document.getElementById("profileName");
-    const profileCeoBadge = document.getElementById("profileCeoBadge");
-    const isCEO = (user.email || "").trim().toLowerCase() === "isaactrut@gmail.com";
-
-    profileNameEl.textContent = user.name || "Usuario";
-    profileNameEl.classList.toggle("ceo-name", isCEO);
-
-    if(profileCeoBadge){
-        profileCeoBadge.classList.toggle("hidden", !isCEO);
-    }
-
-    const profileEmailEl = document.getElementById("profileEmail");
-    profileEmailEl.textContent = user.email || "Perfil profesional";
-    profileEmailEl.classList.toggle("hidden", isCEO);
+    document.getElementById("profileName").textContent = user.name || "Usuario";
+    document.getElementById("profileEmail").textContent = user.email || "Perfil profesional";
     document.getElementById("profileAvatar").textContent =
         (user.name || "U").charAt(0).toUpperCase();
 
@@ -4563,6 +4524,99 @@ async function init(){
 
 init();
 </script>
+
+```html
+<!-- ===== ETIQUETA ADMINISTRADOR ===== -->
+
+<span id="adminBadge" style="
+    display:none;
+    margin-left:8px;
+    padding:5px 11px;
+    border-radius:999px;
+    background:#2563eb;
+    color:#fff;
+    font-size:12px;
+    font-weight:700;
+    white-space:nowrap;
+    vertical-align:middle;
+">
+    🛡️ Administrador
+</span>
+
+<script>
+/* =========================================================
+   DETECTAR SI EL PERFIL ES ADMINISTRADOR
+========================================================= */
+
+async function showAdminBadge(profileUserId) {
+
+    const badge = document.getElementById("adminBadge");
+
+    if (!badge || !profileUserId) return;
+
+    // Ocultarlo inicialmente
+    badge.style.display = "none";
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", profileUserId)
+            .maybeSingle();
+
+        if (error) {
+            console.error("Error comprobando rol:", error);
+            return;
+        }
+
+        // Mostrar únicamente si realmente es admin
+        if (data && data.role === "admin") {
+            badge.style.display = "inline-block";
+        }
+
+    } catch (error) {
+
+        console.error("Error comprobando administrador:", error);
+
+    }
+}
+
+
+/* =========================================================
+   EJEMPLO:
+   CUANDO ABRAS UN PERFIL LLAMÁ A ESTA FUNCIÓN
+========================================================= */
+
+// Si tu variable del perfil se llama "profile":
+//
+// showAdminBadge(profile.id);
+//
+// Ejemplo:
+//
+// async function openProfile(profile) {
+//
+//     document.getElementById("profileName").textContent = profile.name;
+//
+//     showAdminBadge(profile.id);
+//
+// }
+
+
+/* =========================================================
+   SI QUERÉS COMPROBAR AUTOMÁTICAMENTE TU PROPIO PERFIL
+========================================================= */
+
+async function checkMyAdminBadge() {
+
+    const { data: { user } } = await supabaseClient.auth.getUser();
+
+    if (!user) return;
+
+    await showAdminBadge(user.id);
+}
+</script>
+```
 
 
 
