@@ -662,6 +662,31 @@ html.dark .service-top{
     margin-bottom:5px;
 }
 
+.ceo-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-left:10px;
+    padding:5px 10px;
+    border-radius:999px;
+    background:linear-gradient(135deg,#f59e0b,#facc15);
+    color:#422006;
+    font-size:12px;
+    font-weight:950;
+    letter-spacing:.5px;
+    vertical-align:middle;
+    box-shadow:0 3px 10px rgba(245,158,11,.35);
+}
+
+.profile-header h1.ceo-name{
+    color:#d4a017;
+    text-shadow:0 1px 8px rgba(212,160,23,.18);
+}
+
+html.dark .profile-header h1.ceo-name{
+    color:#f5c542;
+}    
+
 .profile-header p{
     color:var(--text-secondary);
 }
@@ -1271,6 +1296,127 @@ footer{
 @media(max-width:850px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.admin-head{align-items:flex-start;flex-direction:column;}.admin-detail{grid-template-columns:1fr;}}
 @media(max-width:520px){.admin-content{padding:20px 12px 40px}.admin-topbar-inner{padding:12px}.admin-stats{grid-template-columns:1fr 1fr}.admin-stat{padding:15px}.admin-stat-value{font-size:25px}}
 
+
+/* =========================================================
+   CHIPI — TUTORIAL INTERACTIVO
+========================================================= */
+
+.chipi-guide{
+    position:fixed;
+    inset:0;
+    z-index:2000;
+    display:none;
+    pointer-events:none;
+}
+
+.chipi-guide.active{
+    display:block;
+}
+
+.chipi-spotlight{
+    position:fixed;
+    border:3px solid #60a5fa;
+    border-radius:14px;
+    box-shadow:0 0 0 9999px rgba(15,23,42,.58),0 0 25px rgba(96,165,250,.55);
+    pointer-events:none;
+    transition:all .25s ease;
+}
+
+.chipi-card{
+    position:fixed;
+    width:min(390px,calc(100vw - 30px));
+    background:var(--surface);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:18px;
+    box-shadow:0 25px 70px rgba(0,0,0,.28);
+    padding:20px;
+    pointer-events:auto;
+    transition:all .25s ease;
+}
+
+.chipi-name{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:12px;
+}
+
+.chipi-face{
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    background:var(--primary);
+    color:white;
+    font-weight:950;
+    font-size:22px;
+    flex:none;
+    box-shadow:0 5px 16px rgba(37,99,235,.28);
+}
+
+.chipi-name strong{
+    font-size:18px;
+}
+
+.chipi-name small{
+    display:block;
+    color:var(--text-secondary);
+    margin-top:2px;
+}
+
+.chipi-message{
+    color:var(--text-secondary);
+    line-height:1.6;
+    margin-bottom:17px;
+}
+
+.chipi-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+}
+
+.chipi-progress{
+    color:var(--text-secondary);
+    font-size:12px;
+}
+
+.chipi-actions-right{
+    display:flex;
+    gap:8px;
+}
+
+.chipi-skip{
+    border:none;
+    background:transparent;
+    color:var(--text-secondary);
+    font-size:12px;
+}
+
+.chipi-skip:hover{
+    color:var(--text);
+}
+
+.chipi-help-button{
+    margin-top:12px;
+}
+
+@media(max-width:650px){
+    .chipi-card{
+        bottom:15px !important;
+        left:15px !important;
+        right:15px;
+        top:auto !important;
+        width:auto;
+    }
+    .chipi-spotlight{
+        transition:none;
+    }
+}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1517,6 +1663,8 @@ footer{
             <h1 id="profileName">
                 Usuario
             </h1>
+
+            <span id="profileCeoBadge" class="ceo-badge hidden">👑 CEO</span>
 
             <p id="profileEmail">
                 email@email.com
@@ -2002,6 +2150,14 @@ footer{
     onclick="openEditProfile()">
 
     ✏️ Editar perfil
+
+</button>
+
+<button
+    class="btn btn-outline chipi-help-button"
+    onclick="startChipiTutorial()">
+
+    💡 Tutorial de Chipi
 
 </button>
 
@@ -2757,6 +2913,39 @@ footer{
 
 
 <!-- =========================================================
+     CHIPI — TUTORIAL
+========================================================= -->
+
+<div id="chipiGuide" class="chipi-guide" aria-live="polite">
+    <div id="chipiSpotlight" class="chipi-spotlight"></div>
+
+    <div id="chipiCard" class="chipi-card">
+        <div class="chipi-name">
+            <div class="chipi-face">C</div>
+            <div>
+                <strong>Chipi</strong>
+                <small>Tu guía de CoopER</small>
+            </div>
+        </div>
+
+        <div id="chipiMessage" class="chipi-message"></div>
+
+        <div class="chipi-actions">
+            <span id="chipiProgress" class="chipi-progress"></span>
+
+            <div class="chipi-actions-right">
+                <button class="chipi-skip" onclick="closeChipiTutorial()">
+                    Salir
+                </button>
+                <button id="chipiNext" class="btn btn-primary btn-small" onclick="nextChipiStep()">
+                    Siguiente
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================================
      ADMIN OVERLAY
 ========================================================= -->
 <div id="adminOverlay" class="admin-overlay">
@@ -3259,6 +3448,7 @@ document.getElementById("registerForm").addEventListener("submit", async functio
         updateNavbar();
         showProfile();
         showToast("🎉 ¡Cuenta creada!");
+        showChipiAfterRegistration(currentUser.id);
     }else{
         showToast("🎉 Cuenta creada. Revisá tu email para confirmar la cuenta.");
     }
@@ -3565,8 +3755,20 @@ function showProfileForUser(user,userServices,userReviews){
     const page = document.getElementById("profilePage");
     page.classList.remove("hidden");
 
-    document.getElementById("profileName").textContent = user.name || "Usuario";
-    document.getElementById("profileEmail").textContent = user.email || "Perfil profesional";
+    const profileNameEl = document.getElementById("profileName");
+    const profileCeoBadge = document.getElementById("profileCeoBadge");
+    const isCEO = (user.email || "").trim().toLowerCase() === "isaactrut@gmail.com";
+
+    profileNameEl.textContent = user.name || "Usuario";
+    profileNameEl.classList.toggle("ceo-name", isCEO);
+
+    if(profileCeoBadge){
+        profileCeoBadge.classList.toggle("hidden", !isCEO);
+    }
+
+    const profileEmailEl = document.getElementById("profileEmail");
+    profileEmailEl.textContent = user.email || "Perfil profesional";
+    profileEmailEl.classList.toggle("hidden", isCEO);
     document.getElementById("profileAvatar").textContent =
         (user.name || "U").charAt(0).toUpperCase();
 
@@ -4506,6 +4708,207 @@ function switchToRegister(){
     openModal("registerModal");
 }
 
+
+/* =========================================================
+   CHIPI — TUTORIAL INTERACTIVO
+========================================================= */
+
+const chipiSteps = [
+    {
+        target: null,
+        title: "¡Hola! Soy Chipi 👋",
+        message: "Todavía no tengo una forma visible, así que por ahora voy a acompañarte desde acá. Te voy a mostrar rápidamente cómo funciona CoopER."
+    },
+    {
+        target: "#heroSearch",
+        title: "Buscá lo que necesitás 🔎",
+        message: "Acá podés escribir una habilidad o servicio que estés buscando, por ejemplo: programador, electricista, clases de inglés o diseño."
+    },
+    {
+        target: "#categoryGrid",
+        title: "Explorá categorías 🧩",
+        message: "También podés buscar por categorías. Tocá una categoría para filtrar las habilidades relacionadas."
+    },
+    {
+        target: "#servicesSection",
+        title: "Encontrá personas y habilidades 🤝",
+        message: "En esta sección aparecen las habilidades publicadas por otros usuarios. Podés ver su perfil o contactarlos."
+    },
+    {
+        target: "#navRight",
+        title: "Tu cuenta 👤",
+        message: "Desde tu menú de usuario podés entrar a tu perfil, ver tus favoritos, abrir Configuración y cerrar sesión."
+    },
+    {
+        target: "#settingsPage",
+        title: "Y si necesitás ayuda… ⚙️",
+        message: "En Configuración vas a encontrar el botón «💡 Tutorial de Chipi» para volver a hacer este recorrido cuando quieras. ¡Listo!"
+    }
+];
+
+let chipiStepIndex = 0;
+let chipiReturnPage = null;
+
+function getChipiTarget(selector){
+    if(!selector) return null;
+    return document.querySelector(selector);
+}
+
+function positionChipi(){
+    const guide = document.getElementById("chipiGuide");
+    const card = document.getElementById("chipiCard");
+    const spotlight = document.getElementById("chipiSpotlight");
+    if(!guide || !card || !spotlight) return;
+
+    const step = chipiSteps[chipiStepIndex];
+    const target = getChipiTarget(step.target);
+
+    if(!target){
+        spotlight.style.display = "none";
+        card.style.left = "50%";
+        card.style.top = "50%";
+        card.style.transform = "translate(-50%,-50%)";
+        return;
+    }
+
+    spotlight.style.display = "block";
+    const rect = target.getBoundingClientRect();
+    const pad = 8;
+
+    spotlight.style.left = Math.max(5,rect.left-pad) + "px";
+    spotlight.style.top = Math.max(5,rect.top-pad) + "px";
+    spotlight.style.width = Math.min(window.innerWidth-10,rect.width+pad*2) + "px";
+    spotlight.style.height = Math.min(window.innerHeight-10,rect.height+pad*2) + "px";
+
+    card.style.transform = "none";
+
+    const cardWidth = Math.min(390,window.innerWidth-30);
+    const cardHeight = card.offsetHeight || 230;
+    let left = Math.min(
+        Math.max(15,rect.left),
+        window.innerWidth-cardWidth-15
+    );
+
+    let top = rect.bottom + 18;
+
+    if(top + cardHeight > window.innerHeight-15){
+        top = rect.top - cardHeight - 18;
+    }
+
+    if(top < 15){
+        top = Math.min(window.innerHeight-cardHeight-15,Math.max(15,rect.bottom+12));
+    }
+
+    card.style.width = cardWidth + "px";
+    card.style.left = left + "px";
+    card.style.top = top + "px";
+}
+
+function renderChipiStep(){
+    const step = chipiSteps[chipiStepIndex];
+    const message = document.getElementById("chipiMessage");
+    const progress = document.getElementById("chipiProgress");
+    const next = document.getElementById("chipiNext");
+
+    if(!message || !progress || !next) return;
+
+    message.innerHTML = `<strong>${escapeHTML(step.title)}</strong><div style="margin-top:7px;">${escapeHTML(step.message)}</div>`;
+    progress.textContent = `${chipiStepIndex + 1} de ${chipiSteps.length}`;
+    next.textContent = chipiStepIndex === chipiSteps.length - 1 ? "Terminar" : "Siguiente";
+
+    requestAnimationFrame(positionChipi);
+}
+
+function openChipiTutorial(){
+    const guide = document.getElementById("chipiGuide");
+    if(!guide) return;
+
+    guide.classList.add("active");
+    chipiStepIndex = 0;
+    renderChipiStep();
+    window.addEventListener("resize",positionChipi);
+    window.addEventListener("scroll",positionChipi,{passive:true});
+}
+
+function startChipiTutorial(){
+    closeUserMenu();
+
+    /*
+       El último paso explica que el tutorial está disponible
+       desde Configuración. Si lo abrimos desde allí, mostramos
+       directamente la introducción y después volvemos a guiar.
+    */
+    chipiReturnPage = "settings";
+    openChipiTutorial();
+}
+
+function nextChipiStep(){
+    if(chipiStepIndex >= chipiSteps.length - 1){
+        closeChipiTutorial();
+        showToast("💙 ¡Tutorial terminado! Podés volver a abrirlo desde Configuración.");
+        return;
+    }
+
+    chipiStepIndex++;
+
+    const step = chipiSteps[chipiStepIndex];
+
+    /*
+       El paso de configuración necesita que la página esté visible.
+    */
+    if(step.target === "#settingsPage"){
+        openSettings();
+    }
+
+    /*
+       Los primeros pasos funcionan mejor desde el inicio.
+    */
+    if(step.target === "#heroSearch" || step.target === "#categoryGrid" || step.target === "#servicesSection"){
+        goHome();
+    }
+
+    renderChipiStep();
+
+    const target = getChipiTarget(step.target);
+    if(target){
+        setTimeout(() => {
+            target.scrollIntoView({behavior:"smooth",block:"center"});
+            setTimeout(positionChipi,300);
+        },50);
+    }
+}
+
+function closeChipiTutorial(){
+    const guide = document.getElementById("chipiGuide");
+    if(!guide) return;
+
+    guide.classList.remove("active");
+    window.removeEventListener("resize",positionChipi);
+    window.removeEventListener("scroll",positionChipi);
+
+    document.getElementById("chipiSpotlight").style.display = "none";
+}
+
+/*
+   Se guarda por usuario para que el tutorial aparezca una sola vez
+   después de crear la cuenta.
+*/
+function showChipiAfterRegistration(userId){
+    if(!userId) return;
+
+    const key = "chipi_tutorial_seen_" + userId;
+
+    if(localStorage.getItem(key) === "1") return;
+
+    localStorage.setItem(key,"1");
+
+    setTimeout(() => {
+        goHome();
+        openChipiTutorial();
+    },700);
+}
+
+
 /* =========================================================
    INITIALIZATION
    ========================================================= */
@@ -4524,99 +4927,6 @@ async function init(){
 
 init();
 </script>
-
-```html
-<!-- ===== ETIQUETA ADMINISTRADOR ===== -->
-
-<span id="adminBadge" style="
-    display:none;
-    margin-left:8px;
-    padding:5px 11px;
-    border-radius:999px;
-    background:#2563eb;
-    color:#fff;
-    font-size:12px;
-    font-weight:700;
-    white-space:nowrap;
-    vertical-align:middle;
-">
-    🛡️ Administrador
-</span>
-
-<script>
-/* =========================================================
-   DETECTAR SI EL PERFIL ES ADMINISTRADOR
-========================================================= */
-
-async function showAdminBadge(profileUserId) {
-
-    const badge = document.getElementById("adminBadge");
-
-    if (!badge || !profileUserId) return;
-
-    // Ocultarlo inicialmente
-    badge.style.display = "none";
-
-    try {
-
-        const { data, error } = await supabaseClient
-            .from("user_roles")
-            .select("role")
-            .eq("user_id", profileUserId)
-            .maybeSingle();
-
-        if (error) {
-            console.error("Error comprobando rol:", error);
-            return;
-        }
-
-        // Mostrar únicamente si realmente es admin
-        if (data && data.role === "admin") {
-            badge.style.display = "inline-block";
-        }
-
-    } catch (error) {
-
-        console.error("Error comprobando administrador:", error);
-
-    }
-}
-
-
-/* =========================================================
-   EJEMPLO:
-   CUANDO ABRAS UN PERFIL LLAMÁ A ESTA FUNCIÓN
-========================================================= */
-
-// Si tu variable del perfil se llama "profile":
-//
-// showAdminBadge(profile.id);
-//
-// Ejemplo:
-//
-// async function openProfile(profile) {
-//
-//     document.getElementById("profileName").textContent = profile.name;
-//
-//     showAdminBadge(profile.id);
-//
-// }
-
-
-/* =========================================================
-   SI QUERÉS COMPROBAR AUTOMÁTICAMENTE TU PROPIO PERFIL
-========================================================= */
-
-async function checkMyAdminBadge() {
-
-    const { data: { user } } = await supabaseClient.auth.getUser();
-
-    if (!user) return;
-
-    await showAdminBadge(user.id);
-}
-</script>
-```
 
 
 
