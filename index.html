@@ -1417,6 +1417,133 @@ footer{
     }
 }
 
+
+/* =========================================================
+   CHAT
+========================================================= */
+.chat-layout{
+    max-width:1100px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:320px 1fr;
+    min-height:650px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+}
+.chat-sidebar{
+    border-right:1px solid var(--border);
+    background:var(--surface);
+    display:flex;
+    flex-direction:column;
+}
+.chat-sidebar-header{
+    padding:20px;
+    border-bottom:1px solid var(--border);
+}
+.chat-sidebar-header h2{margin:0 0 12px}
+.chat-search{width:100%;box-sizing:border-box}
+.chat-conversations{overflow:auto;flex:1}
+.chat-conversation{
+    width:100%;
+    border:0;
+    border-bottom:1px solid var(--border);
+    background:transparent;
+    color:var(--text);
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    text-align:left;
+    cursor:pointer;
+}
+.chat-conversation:hover,.chat-conversation.active{background:var(--surface-2)}
+.chat-avatar{
+    width:44px;height:44px;min-width:44px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--primary);color:#fff;font-weight:900;
+}
+.chat-conversation-info{min-width:0;flex:1}
+.chat-conversation-name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-conversation-preview{
+    color:var(--text-secondary);font-size:12px;margin-top:4px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.chat-unread{
+    min-width:20px;height:20px;padding:0 6px;border-radius:999px;
+    background:var(--primary);color:#fff;font-size:11px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;
+}
+.chat-main{display:flex;flex-direction:column;min-width:0}
+.chat-header{
+    min-height:76px;padding:14px 20px;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:12px;
+}
+.chat-header-info{flex:1;min-width:0}
+.chat-header-name{font-weight:900;font-size:17px}
+.chat-header-status{font-size:12px;color:var(--text-secondary);margin-top:3px}
+.chat-messages{
+    flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:10px;
+    background:var(--background);
+}
+.chat-empty{
+    margin:auto;text-align:center;color:var(--text-secondary);max-width:360px;
+}
+.chat-empty-icon{font-size:48px;margin-bottom:10px}
+.chat-message-row{display:flex;max-width:78%}
+.chat-message-row.mine{margin-left:auto;justify-content:flex-end}
+.chat-bubble{
+    position:relative;padding:10px 12px;border-radius:15px;
+    background:var(--surface);border:1px solid var(--border);
+    box-shadow:0 2px 7px rgba(15,23,42,.05);
+}
+.chat-message-row.mine .chat-bubble{
+    background:var(--primary);color:#fff;border-color:var(--primary);
+    border-bottom-right-radius:5px;
+}
+.chat-message-row:not(.mine) .chat-bubble{border-bottom-left-radius:5px}
+.chat-message-text{white-space:pre-wrap;word-break:break-word;line-height:1.45}
+.chat-message-meta{
+    font-size:10px;margin-top:5px;text-align:right;opacity:.7;
+}
+.chat-message-actions{
+    position:absolute;right:5px;top:100%;z-index:5;
+    display:none;background:var(--surface);border:1px solid var(--border);
+    border-radius:10px;box-shadow:var(--shadow);padding:5px;min-width:150px;
+}
+.chat-bubble.menu-open .chat-message-actions{display:block}
+.chat-message-actions button{
+    width:100%;border:0;background:transparent;color:var(--text);
+    padding:8px;text-align:left;border-radius:7px;cursor:pointer;
+}
+.chat-message-actions button:hover{background:var(--surface-2)}
+.chat-message-actions .danger{color:var(--danger)}
+.chat-composer{
+    padding:14px 18px;border-top:1px solid var(--border);
+    background:var(--surface);display:flex;gap:10px;align-items:flex-end;
+}
+.chat-composer textarea{
+    flex:1;min-height:44px;max-height:130px;resize:none;
+    border:1px solid var(--border);border-radius:13px;padding:11px 13px;
+    background:var(--background);color:var(--text);font:inherit;box-sizing:border-box;
+}
+.chat-back-mobile{display:none}
+.chat-send{min-height:44px}
+.chat-notice{
+    margin:14px 18px 0;padding:10px 12px;border-radius:10px;
+    background:var(--surface-2);color:var(--text-secondary);font-size:12px;
+}
+@media(max-width:800px){
+    .chat-layout{grid-template-columns:1fr;min-height:600px}
+    .chat-sidebar{display:none}
+    .chat-layout.mobile-list .chat-sidebar{display:flex}
+    .chat-layout.mobile-list .chat-main{display:none}
+    .chat-back-mobile{display:inline-flex}
+    .chat-message-row{max-width:90%}
+}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1846,6 +1973,60 @@ footer{
 
 </section>
 
+
+
+<!-- =========================================================
+     CHAT PAGE
+========================================================= -->
+<section id="chatPage" class="page hidden">
+<div class="container section">
+    <div class="section-title">
+        <div>
+            <h2>💬 Mensajes</h2>
+            <p style="color:var(--text-secondary)">Conversá directamente con otras personas de CoopER.</p>
+        </div>
+        <button class="btn btn-outline" onclick="goHome()">← Volver</button>
+    </div>
+
+    <div id="chatLayout" class="chat-layout mobile-list">
+        <aside class="chat-sidebar">
+            <div class="chat-sidebar-header">
+                <h2>Conversaciones</h2>
+                <input id="chatSearch" class="input chat-search" placeholder="Buscar conversación..." oninput="renderConversations()">
+            </div>
+            <div id="chatConversations" class="chat-conversations">
+                <div class="chat-empty" style="padding:30px 15px">Cargando…</div>
+            </div>
+        </aside>
+
+        <main class="chat-main">
+            <div id="chatHeader" class="chat-header">
+                <button class="btn btn-outline chat-back-mobile" onclick="showChatList()">←</button>
+                <div class="chat-avatar">💬</div>
+                <div class="chat-header-info">
+                    <div class="chat-header-name">Seleccioná una conversación</div>
+                    <div class="chat-header-status">Tus mensajes aparecerán acá.</div>
+                </div>
+            </div>
+
+            <div id="chatMessages" class="chat-messages">
+                <div class="chat-empty">
+                    <div class="chat-empty-icon">💬</div>
+                    <strong>Todavía no seleccionaste a nadie</strong>
+                    <p>Cuando pulses “Mandar mensaje” en el perfil de alguien, la conversación aparecerá acá.</p>
+                </div>
+            </div>
+
+            <div id="chatNotice" class="chat-notice hidden"></div>
+
+            <form id="chatForm" class="chat-composer" onsubmit="sendChatMessage(event)">
+                <textarea id="chatInput" maxlength="4000" placeholder="Escribí un mensaje…" disabled></textarea>
+                <button id="chatSendButton" class="btn btn-primary chat-send" disabled>Enviar</button>
+            </form>
+        </main>
+    </div>
+</div>
+</section>
 
 <!-- =========================================================
      SETTINGS PAGE
@@ -3492,6 +3673,8 @@ async function logout(){
 
     currentUser = null;
     currentProfile = null;
+    activeChatUserId = null;
+    if(chatRefreshTimer) clearInterval(chatRefreshTimer);
     favorites.clear();
     updateNavbar();
     goHome();
@@ -3963,6 +4146,12 @@ function contactService(serviceId){
         </div>
 
         ${phoneHTML}
+
+        <button class="btn btn-primary"
+            style="width:100%;margin-top:10px;"
+            onclick="startChatWith('${service.user_id}')">
+            💬 Mandar mensaje
+        </button>
 
         <button class="btn btn-outline"
             style="width:100%;margin-top:10px;"
@@ -4443,7 +4632,7 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",() =
    ========================================================= */
 
 function hideAllPages(){
-    ["homePage","profilePage","favoritesPage","settingsPage"].forEach(id => {
+    ["homePage","profilePage","favoritesPage","settingsPage","chatPage"].forEach(id => {
         document.getElementById(id).classList.add("hidden");
     });
 }
@@ -4637,6 +4826,10 @@ function updateNavbar(){
             🛡️ Admin
         </button>
 
+        <button class="icon-button" onclick="openChat()" title="Mensajes">
+            💬
+        </button>
+
         <button class="icon-button" onclick="showFavorites()" title="Favoritos">
             ❤️
         </button>
@@ -4656,6 +4849,11 @@ function updateNavbar(){
                 <button class="dropdown-item"
                     onclick="showProfile();closeUserMenu()">
                     👤 Mi perfil
+                </button>
+
+                <button class="dropdown-item"
+                    onclick="openChat();closeUserMenu()">
+                    💬 Mensajes
                 </button>
 
                 <button class="dropdown-item"
